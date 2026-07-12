@@ -17,7 +17,7 @@ Usage:
     python3 ai_crawler_audit.py example.com --json
     python3 ai_crawler_audit.py --file ./robots.txt        # audit a local file
 
-MIT License. https://github.com/spc-serprank/ai-crawler-audit
+MIT License. https://github.com/seoprocheck/ai-crawler-audit
 """
 from __future__ import annotations
 
@@ -199,7 +199,7 @@ def fetch_robots(domain: str, timeout: int = 15) -> tuple[str, str]:
     base = urlparse(domain)
     robots_url = urljoin(f"{base.scheme}://{base.netloc}", "/robots.txt")
     req = Request(robots_url, headers={
-        "User-Agent": f"ai-crawler-audit/{__version__} (+https://github.com/spc-serprank/ai-crawler-audit)"
+        "User-Agent": f"ai-crawler-audit/{__version__} (+https://github.com/seoprocheck/ai-crawler-audit)"
     })
     try:
         with urlopen(req, timeout=timeout) as resp:

@@ -44,7 +44,7 @@ Model training
 No install required. Clone and run:
 
 ```bash
-git clone https://github.com/spc-serprank/ai-crawler-audit.git
+git clone https://github.com/seoprocheck/ai-crawler-audit.git
 cd ai-crawler-audit
 python3 ai_crawler_audit.py example.com
 ```
@@ -91,4 +91,4 @@ Blocking or allowing AI crawlers is now a real editorial and business decision �
 
 ## License
 
-MIT © [SEO Pro Check](https://seoprocheck.com) · built by [@spc-serprank](https://github.com/spc-serprank). Contributions and new bot signatures welcome.
+MIT © [SEO Pro Check](https://seoprocheck.com) · built by [@seoprocheck](https://github.com/seoprocheck). Contributions and new bot signatures welcome.
