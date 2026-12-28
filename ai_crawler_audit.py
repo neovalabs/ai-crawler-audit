@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 """
-ai-crawler-audit — Audit a website's robots.txt for AI / LLM crawler policy.
+ai-crawler-audit: check a site's robots.txt rules for AI crawlers.
 
-Answers the question every site owner is asking in 2026:
-"Which AI bots am I actually allowing or blocking — and did I miss any?"
+Fetches robots.txt (or reads a local file), tests 27 AI crawlers against it for
+one path (user-agent groups, longest match, * wildcards, $ anchors) and reports
+which are blocked, which are allowed and which aren't named.
 
-It fetches robots.txt, evaluates every known AI/LLM crawler against the real
-matching rules (longest-match, wildcards, $ anchors, per-agent groups), and
-flags the silent gaps — e.g. you blocked GPTBot but left ClaudeBot wide open.
-
-Zero dependencies. Standard library only.
+Standard library only.
 
 Usage:
     python3 ai_crawler_audit.py example.com
@@ -17,7 +14,7 @@ Usage:
     python3 ai_crawler_audit.py example.com --json
     python3 ai_crawler_audit.py --file ./robots.txt        # audit a local file
 
-MIT License. https://github.com/seoprocheck/ai-crawler-audit
+MIT License. https://github.com/neovalabs/ai-crawler-audit
 """
 from __future__ import annotations
 
@@ -143,19 +140,14 @@ def _pattern_match(path: str, pattern: str) -> bool:
 
 
 def _select_group(groups: list[Group], token: str) -> Group | None:
-    """Pick the group whose user-agent best matches the bot token.
-    Exact (case-insensitive) product-token match wins; else the '*' group."""
+    """Rules for a bot token: every group naming it (case-insensitive) is
+    combined, as RFC 9309 asks; with none, every '*' group is combined."""
     token_l = token.lower()
-    exact = None
-    star = None
-    for g in groups:
-        for a in g.agents:
-            al = a.lower()
-            if al == token_l:
-                exact = g
-            elif al == "*":
-                star = g
-    return exact or star
+    for wanted in (token_l, "*"):
+        hits = [g for g in groups if wanted in [a.lower() for a in g.agents]]
+        if hits:
+            return Group(agents=[wanted], rules=[r for g in hits for r in g.rules])
+    return None
 
 
 def evaluate(groups: list[Group], token: str, path: str) -> tuple[str, str]:
@@ -199,7 +191,7 @@ def fetch_robots(domain: str, timeout: int = 15) -> tuple[str, str]:
     base = urlparse(domain)
     robots_url = urljoin(f"{base.scheme}://{base.netloc}", "/robots.txt")
     req = Request(robots_url, headers={
-        "User-Agent": f"ai-crawler-audit/{__version__} (+https://github.com/seoprocheck/ai-crawler-audit)"
+        "User-Agent": f"ai-crawler-audit/{__version__} (+https://github.com/neovalabs/ai-crawler-audit)"
     })
     try:
         with urlopen(req, timeout=timeout) as resp:
@@ -289,7 +281,7 @@ def print_report(report: dict, target: str) -> None:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         prog="ai-crawler-audit",
-        description="Audit a site's robots.txt for AI / LLM crawler policy.",
+        description="Check which AI crawlers a site's robots.txt blocks or allows.",
     )
     p.add_argument("target", nargs="?", help="domain or URL (e.g. example.com)")
     p.add_argument("--path", default="/", help="URL path to test (default: /)")
